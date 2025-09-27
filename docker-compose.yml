@@ -1,0 +1,11 @@
+version: "3.9"
+services:
+  app:
+    build: .
+    image: movie-recommender:latest
+    environment:
+      - TMDB_API_KEY=${TMDB_API_KEY}
+      - PORT=8000
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

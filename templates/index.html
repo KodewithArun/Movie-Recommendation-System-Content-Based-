@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CineMatch Pro — AI-powered movie recommendations with cinematic precision.">
+    <title>CineMatch Pro — Intelligent Movie Discovery</title>
+    
+    <!-- Tailwind + Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        heading: ['Manrope', 'sans-serif']
+                    },
+                    colors: {
+                        neutral: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617'
+                        },
+                        primary: {
+                            50: '#f0f5ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                            950: '#1e1b4b'
+                        },
+                        success: {
+                            500: '#10b981',
+                            600: '#059669'
+                        },
+                        warning: {
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 70%)',
+                        'hero': "url('https://in.pinterest.com/pin/355362226867036155/')",
+                    },
+                    boxShadow: {
+                        'card': '0 20px 40px -15px rgba(0, 0, 0, 0.3), 0 0 35px -15px rgba(99, 102, 241, 0.2)',
+                        'input': '0 0 0 1px rgba(255, 255, 255, 0.1), 0 2px 4px rgba(0, 0, 0, 0.1)',
+                        'input-focus': '0 0 0 2px rgba(99, 102, 241, 0.5), 0 4px 8px rgba(0, 0, 0, 0.15)'
+                    },
+                    borderRadius: {
+                        'xl': '0.75rem',
+                        '2xl': '1rem',
+                        '3xl': '1.5rem'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --transition-standard: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --transition-fast: all 0.2s ease-in-out;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            background-image: radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .hero-section {
+            height: 70vh;
+            background: linear-gradient(rgba(77, 74, 74, 0.7), rgba(1, 1, 19, 0.9)), url('../static/images/banner.jpg');
+            background-size: contain;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 800px;
+            padding: 0 2rem;
+            z-index: 2;
+        }
+
+        .movie-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1rem;
+            overflow: hidden;
+            transition: var(--transition-standard);
+            box-shadow: var(--tw-shadow, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
+        }
+
+        .movie-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3), 0 0 35px -15px rgba(99, 102, 241, 0.2);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .poster {
+            width: 100%;
+            height: 340px;
+            object-fit: cover;
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: block;
+        }
+
+        .movie-card:hover .poster {
+            transform: scale(1.03);
+        }
+
+        .match-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: linear-gradient(135deg, #6366f1, #10b981);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.375rem 0.75rem;
+            border-radius: 9999px;
+            backdrop-filter: blur(8px);
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .search-input {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition-fast);
+        }
+
+        .search-input:focus {
+            border-color: #6366f1;
+            box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5), 0 4px 8px rgba(0, 0, 0, 0.15);
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .autocomplete-panel {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.3);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .autocomplete-item {
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .autocomplete-item:last-child {
+            border-bottom: none;
+        }
+
+        .autocomplete-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 3px solid #6366f1;
+            padding-left: calc(1.25rem - 3px);
+        }
+
+        .pulse-loader {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #6366f1;
+            animation: pulse 1.4s infinite ease-in-out both;
+        }
+
+        .pulse-dot:nth-child(1) { animation-delay: -0.32s; }
+        .pulse-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes pulse {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .section-heading {
+            font-family: 'Manrope', sans-serif;
+            font-weight: 800;
+            background: linear-gradient(90deg, #f8fafc, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.03);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.7);
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            .movie-card:hover {
+                transform: none;
+            }
+            .movie-card:hover .poster {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="text-5xl md:text-7xl font-black mb-6 font-heading leading-tight tracking-tight">
+                Search for <span class="bg-gradient-to-r from-primary-400 to-success-500 bg-clip-text text-transparent">Cinephiles</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto leading-relaxed mb-8">
+                AI-curated movie recommendations with cinematic precision. Discover films that resonate — not just recommend.
+            </p>
+            <div class="flex items-center justify-center space-x-2 text-sm text-slate-400">
+                <i class="fas fa-check-circle text-success-500"></i>
+                <span>Powered by TMDB • Privacy-First • No Accounts Needed</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-6 py-16 max-w-7xl">
+        <!-- Search Module -->
+        <div class="bg-neutral-950/50 backdrop-blur-2xl rounded-3xl p-8 md:p-12 shadow-2xl border border-white/5 mb-16 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-radial opacity-30 -z-10"></div>
+            <div class="relative z-10">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4 font-heading section-heading">
+                        What film shaped your taste?
+                    </h2>
+                    <p class="text-slate-400 text-lg max-w-2xl mx-auto">
+                        Enter a movie that moved you. We’ll find its cinematic soulmates.
+                    </p>
+                </div>
+
+                <form id="recommendationForm" class="max-w-4xl mx-auto">
+                    <div class="relative">
+                        <input 
+                            type="text" 
+                            id="movie_title" 
+                            name="movie_title"
+                            class="w-full px-6 py-5 bg-neutral-950/40 border border-white/10 rounded-2xl focus:outline-none text-white placeholder-slate-400 text-lg search-input"
+                            placeholder="Type a movie title — e.g., Parasite, Dune, Everything Everywhere All At Once..."
+                            autocomplete="off"
+                            aria-label="Movie title input"
+                        >
+                        <div id="autocomplete-results" class="absolute z-50 w-full mt-3 autocomplete-panel hidden"></div>
+                        
+                        <button 
+                            type="submit"
+                            class="absolute right-3 top-3 bottom-3 px-6 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 rounded-xl font-medium text-white flex items-center justify-center transition-all duration-300 group shadow-lg"
+                            aria-label="Get movie recommendations"
+                        >
+                            <span id="btn-text" class="font-medium text-sm tracking-wide">FIND MATCHES</span>
+                            <div id="spinner" class="hidden pulse-loader ml-3">
+                                <div class="pulse-dot"></div>
+                                <div class="pulse-dot"></div>
+                                <div class="pulse-dot"></div>
+                            </div>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <section id="results" class="hidden animate-fadeIn">
+            <div class="flex items-center justify-between mb-10">
+                <h2 class="text-3xl font-bold font-heading section-heading">
+                    Curated Matches
+                </h2>
+                <div class="text-sm text-slate-500 flex items-center space-x-3">
+                    <span class="flex items-center">
+                        <i class="fas fa-microchip mr-1.5 text-primary-400"></i>
+                        AI-Powered
+                    </span>
+                    <span class="flex items-center">
+                        <i class="fas fa-database mr-1.5 text-success-400"></i>
+                        TMDB Data
+                    </span>
+                </div>
+            </div>
+
+            <div id="recommendations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-8">
+                <!-- Dynamically populated -->
+            </div>
+
+            <div class="mt-12 p-6 bg-neutral-900/30 border border-primary-900/30 rounded-2xl">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <div class="flex items-center justify-center h-10 w-10 rounded-md bg-primary-900/50 text-primary-400">
+                            <i class="fas fa-lightbulb"></i>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <h3 class="text-lg font-medium text-white">How It Works</h3>
+                        <p class="mt-2 text-slate-400 text-sm leading-relaxed">
+                            Our algorithm analyzes plot, cast, crew, genres, and keywords to find films with deep cinematic DNA matches — not just surface-level similarities.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Error State -->
+        <div id="error" class="hidden">
+            <div class="bg-red-900/20 border border-red-900/40 text-red-100 rounded-2xl p-6 mb-8">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-circle h-6 w-6 text-red-400 mt-0.5"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium">Recommendation Error</h3>
+                        <div class="mt-2 text-sm text-red-200" id="error-message">
+                            <!-- JS will populate -->
+                        </div>
+                        <div class="mt-4">
+                            <button onclick="location.reload()" class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-full bg-red-900/40 hover:bg-red-900/60 text-red-200 transition-colors">
+                                <i class="fas fa-sync mr-1.5"></i>
+                                Try Again
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State (Optional) -->
+        <div id="empty" class="hidden text-center py-16">
+            <div class="bg-neutral-900/30 rounded-2xl p-12 max-w-2xl mx-auto">
+                <i class="fas fa-film text-6xl text-slate-600 mb-4"></i>
+                <h3 class="text-2xl font-bold text-white mb-2">No Matches Found</h3>
+                <p class="text-slate-400 mb-6">Try a different movie title or adjust your search.</p>
+                <button onclick="document.getElementById('movie_title').focus()" class="px-6 py-3 bg-primary-600 hover:bg-primary-700 rounded-xl font-medium text-white transition-colors">
+                    Try Another Movie
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-12 px-6 bg-black/20">
+        <div class="container mx-auto max-w-7xl">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
+                <div>
+                    <h4 class="font-bold text-white mb-3">CineMatch Pro</h4>
+                    <p class="text-slate-400 leading-relaxed">
+                        AI-powered movie discovery for discerning viewers. No signups. No tracking. Just great recommendations.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-3">Data Sources</h4>
+                    <ul class="text-slate-400 space-y-1">
+                        <li class="flex items-center"><i class="fab fa-themoviedb mr-2 text-primary-400"></i> TMDB API</li>
+                        <li class="flex items-center"><i class="fas fa-code mr-2 text-success-400"></i> Open Source</li>
+                        <li class="flex items-center"><i class="fas fa-shield-alt mr-2 text-warning-400"></i> Privacy First</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-white mb-3">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-slate-400 hover:text-white transition-colors" aria-label="GitHub">
+                            <i class="fab fa-github text-xl"></i>
+                        </a>
+                        <a href="#" class="text-slate-400 hover:text-white transition-colors" aria-label="Twitter">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-slate-400 hover:text-white transition-colors" aria-label="LinkedIn">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/5 mt-10 pt-8 text-center text-xs text-slate-500">
+                <p>&copy; 2025 CineMatch Pro. Not affiliated with TMDB. For educational & personal use only.</p>
+                <p class="mt-1">Built with Flask • Tailwind CSS • TMDB API • ❤️</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const movieInput = document.getElementById('movie_title');
+        const autocompleteResults = document.getElementById('autocomplete-results');
+        const form = document.getElementById('recommendationForm');
+        const resultsSection = document.getElementById('results');
+        const recommendationsGrid = document.getElementById('recommendations-grid');
+        const errorSection = document.getElementById('error');
+        const errorMessage = document.getElementById('error-message');
+        const btnText = document.getElementById('btn-text');
+        const spinner = document.getElementById('spinner');
+
+        // Autocomplete
+        movieInput.addEventListener('input', debounce(async () => {
+            const query = movieInput.value.trim();
+            if (query.length < 2) {
+                autocompleteResults.classList.add('hidden');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/autocomplete?q=${encodeURIComponent(query)}`);
+                const movies = await response.json();
+
+                if (movies.length === 0) {
+                    autocompleteResults.classList.add('hidden');
+                    return;
+                }
+
+                autocompleteResults.innerHTML = movies.map(movie => 
+                    `<div class="autocomplete-item group">
+                        <div class="flex items-center">
+                            <i class="fas fa-film text-primary-400 mr-3 opacity-70 group-hover:opacity-100 transition-opacity"></i>
+                            <span class="font-medium text-white">${movie}</span>
+                        </div>
+                    </div>`
+                ).join('');
+
+                const items = autocompleteResults.querySelectorAll('.autocomplete-item');
+                items.forEach(item => {
+                    item.addEventListener('click', () => {
+                        movieInput.value = item.querySelector('span').textContent;
+                        autocompleteResults.classList.add('hidden');
+                        movieInput.focus();
+                    });
+                });
+
+                autocompleteResults.classList.remove('hidden');
+            } catch (error) {
+                console.error('Autocomplete error:', error);
+                autocompleteResults.classList.add('hidden');
+            }
+        }, 300));
+
+        // Hide autocomplete on outside click
+        document.addEventListener('click', (e) => {
+            if (!movieInput.contains(e.target) && !autocompleteResults.contains(e.target)) {
+                autocompleteResults.classList.add('hidden');
+            }
+        });
+
+        // Form Submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const movieTitle = movieInput.value.trim();
+            if (!movieTitle) return;
+
+            // UI State: Loading
+            btnText.classList.add('hidden');
+            spinner.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+            errorSection.classList.add('hidden');
+            document.getElementById('empty')?.classList.add('hidden');
+
+            try {
+                const response = await fetch('/recommend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ movie_title: movieTitle })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error || 'Unknown error');
+
+                if (!data.recommendations || data.recommendations.length === 0) {
+                    document.getElementById('empty')?.classList.remove('hidden');
+                    return;
+                }
+
+                // Render Recommendations
+                recommendationsGrid.innerHTML = data.recommendations.map(movie => `
+                    <article class="movie-card group" role="article" aria-label="Recommended movie: ${movie.title}">
+                        <div class="relative">
+                            <img 
+                                src="${movie.poster_url}" 
+                                alt="Poster for ${movie.title}" 
+                                class="poster"
+                                loading="lazy"
+                                onerror="this.src='https://via.placeholder.com/500x750/1e293b/6366f1?text=No+Image+Available'"
+                            >
+                            <div class="match-badge" aria-label="${Math.round(movie.similarity_score * 100)}% match">
+                                ${Math.round(movie.similarity_score * 100)}% Match
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="font-bold text-lg mb-2 line-clamp-2 leading-tight text-white group-hover:text-primary-300 transition-colors">
+                                ${movie.title}
+                            </h3>
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span class="bg-neutral-800/50 px-2 py-1 rounded-full">ID: ${movie.movie_id}</span>
+                                <div class="flex items-center">
+                                    <i class="fas fa-star text-warning-400 mr-1"></i>
+                                    <span>${movie.similarity_score}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `).join('');
+
+                resultsSection.classList.remove('hidden');
+                window.scrollTo({ top: resultsSection.offsetTop - 80, behavior: 'smooth' });
+
+            } catch (error) {
+                errorMessage.textContent = error.message;
+                errorSection.classList.remove('hidden');
+            } finally {
+                btnText.classList.remove('hidden');
+                spinner.classList.add('hidden');
+            }
+        });
+
+        // Utilities
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Accessibility: Enter key
+        movieInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                form.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // Add fade-in animation
+        document.addEventListener('DOMContentLoaded', () => {
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(10px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                .animate-fadeIn {
+                    animation: fadeIn 0.6s ease-out forwards;
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
